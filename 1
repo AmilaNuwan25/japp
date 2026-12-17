@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>
+        JavaScript GUIとイベント処理と計算
+    </title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <style>
+        body {
+            position: relative;
+        }
+        
+        .inputSpace {
+            width: 6em;
+            height: 3em;
+            text-align: center;
+            border: solid 1px lightgray;
+            border-radius: 5px;
+        }
+        
+        .imgA {
+            width: 100px;
+            height: 90px;
+            margin: 20px;
+        }
+        
+        .imgB {
+            width: 150px;
+            height: 120px;
+            margin: 20px;
+        }
+        
+        .imgC {
+            width: 100%;
+height: 220px;
+        }
+        .imgK {
+            width: 100%;
+height: 160px;
+        }
+        
+        .bg-vh {
+            min-height: 100vh;
+            padding: 100px 8%;
+            background-repeat: no-repeat;
+            background-size: min(38vw, 440px) auto;
+            background-position: right 4% center;
+            scroll-margin-top: 64px;
+        }
+        #sectiona {
+            background-color: #eaf3f4 !important;
+            color: #213b40 !important;
+            background-image: radial-gradient(circle at 82% 32%, rgba(48, 142, 153, .18) 0 12%, transparent 12.2%),
+                              radial-gradient(circle at 88% 70%, rgba(48, 142, 153, .11) 0 18%, transparent 18.2%);
+        }
+        .voice-panel {
+            width: min(100%, 680px);
+            padding: 28px;
+            border: 1px solid #d2e3e5;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .94);
+            box-shadow: 0 12px 32px rgba(28, 83, 90, .07);
+        }
+        .voice-panel label { display: block; margin-bottom: 10px; font-weight: 600; }
+        .voice-panel textarea {
+            width: 100%; min-height: 145px; resize: vertical;
+            padding: 14px; border: 1px solid #b9ced1; border-radius: 10px;
+            font: inherit; line-height: 1.6;
+        }
+        .voice-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        .voice-panel .preview { min-height: 48px; margin: 18px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .voice-panel .status { min-height: 24px; margin-top: 12px; color: #365d64; }
+        @media (max-width: 700px) {
+            #sectiona { padding-bottom: 70px; }
+            .voice-panel { padding: 20px; }
+        }
+        #section1 { background-color: #fff0d9 !important; color: #302a24 !important; background-image: url('../images/j2-bread.svg'); }
+        #section2 { background-color: #f0f8f3 !important; color: #23362c !important; background-image: url('../images/j2-animals.svg'); }
+        #section3 { background-color: #354357 !important; color: #fff !important; background-image: url('../images/j2-guess.svg'); }
+        #section4 { background-color: #eaf5f7 !important; color: #24343b !important; background-image: url('../images/j2-checkout.svg'); }
+        #section5 { background-color: #564276 !important; color: #fff !important; background-image: url('../images/j2-math.svg'); }
+        #section6 {
+            background-color: #f8e5ec !important;
+            color: #302838 !important;
+            background-image: url('../images/j2-drag.svg');
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #section6 .row {
+            order: 1;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            margin: 8px 0 0;
+        }
+        #section6 .row > .col-sm { min-width: 0; padding: 0; }
+        #section6 .d-inline-flex {
+            order: 2;
+            display: grid !important;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+        }
+        #section6 .divA {
+            width: 100%;
+            height: 155px;
+            margin: 0 !important;
+            border: 2px dashed #a7607c;
+            border-radius: 14px;
+            background: rgba(255,255,255,.58);
+        }
+        #section6 .imgC, #section6 .imgK {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+        }
+        #section6 #drag1 { min-height: 155px; background: #fff; border-radius: 12px; overflow: hidden; }
+        #section6 #drag1 p { font-size: .85rem; margin: 0; }
+        #section6 #drag4 { font-size: 1.2rem; padding: 20px; background: #fff; border-radius: 12px; }
+        #section6 [draggable="true"] { cursor: grab; }
+        @media (max-width: 700px) {
+            .bg-vh {
+                min-height: 660px;
+                padding: 96px 20px 220px;
+                background-size: min(66vw, 300px) auto;
+                background-position: right 10px bottom 18px;
+            }
+            #section6 { padding-bottom: 240px; }
+            #section6 .row, #section6 .d-inline-flex { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #section6 .divA { height: 145px; }
+            .bg-vh .m-5 { margin: 1rem !important; }
+        }
+    </style>
+</head>
+
+<body data-bs-spy="scroll" data-bs-target=".navbar" data-bs-offset="50" onload="addlist()">
+
+    <nav class="navbar navbar-expand-sm bg-dark navbar-dark fixed-top">
+        <span class="navbar-text ps-5 pe-5">JavaScript GUIとイベント処理と計算例題</span>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+        <div class="collapse navbar-collapse" id="collapsibleNavbar">
+            <div class="container-fluid">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">授業ガイド</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#sectiona">音声合成テスト</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#section1">焼きそばパンの値段</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#section2">アヒルと犬問題</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#section3">数あて</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#section4">商品購入と決済</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#section5">四則演算</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#section6">Drag&Drop</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section id="sectiona" class="container-fluid bg-vh">
+        <h1 class="mb-3">音声合成テスト</h1>
+        <p>入力した日本語をブラウザーの音声で読み上げます。</p>
+        <div class="voice-panel">
+            <label for="sample_text">読み上げたいテキスト</label>
+            <textarea id="sample_text" placeholder="例：こんにちは。今日はいい天気です。"></textarea>
+            <div class="voice-actions">
+                <button type="button" class="btn btn-outline-secondary" id="confirmTextBtn">テキスト確定</button>
+                <button type="button" class="btn btn-primary" id="speakBtn">音声を再生する</button>
+                <button type="button" class="btn btn-outline-danger" id="stopSpeakBtn">停止</button>
+            </div>
+            <p class="preview" id="voicePreview" aria-live="polite"></p>
+            <p class="status" id="voiceStatus" role="status" aria-live="polite"></p>
+        </div>
+    </section>
+    <script>
+        (() => {
+            const input = document.getElementById('sample_text');
+            const preview = document.getElementById('voicePreview');
+            const status = document.getElementById('voiceStatus');
+            const synth = window.speechSynthesis;
+            const supported = Boolean(synth && window.SpeechSynthesisUtterance);
+
+            document.getElementById('confirmTextBtn').addEventListener('click', () => {
+                preview.textContent = input.value.trim() || 'テキストを入力してください。';
+                status.textContent = '';
+            });
+            document.getElementById('speakBtn').addEventListener('click', () => {
+                const value = input.value.trim();
+                if (!value) {
+                    status.textContent = '読み上げるテキストを入力してください。';
+                    input.focus();
+                    return;
+                }
+                if (!supported) {
+                    status.textContent = 'このブラウザーは音声合成に対応していません。';
+                    return;
+                }
+                preview.textContent = value;
+                synth.cancel();
+                const utterance = new SpeechSynthesisUtterance(value);
+                utterance.lang = 'ja-JP';
+                utterance.rate = 1;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                // utterance.onstart = () => { status.textContent = '再生中です。'; };
+                // utterance.onend = () => { status.textContent = '再生が終わりました。'; };
+                utterance.onerror = () => { status.textContent = '再生できませんでした。音量やブラウザーの音声設定を確認してください。'; };
+                synth.speak(utterance);
+            });
+            document.getElementById('stopSpeakBtn').addEventListener('click', () => {
+                if (supported) synth.cancel();
+                status.textContent = '停止しました。';
+            });
+        })();
+    </script>
+
+    <div id="section1" class="w3-container w3-orange bg-vh">
+        <h1 class="mb-5">焼きそばパンの値段</h1>
+        <p>竹原弁当の焼きそばパンは1個250円、2個買うと割引で400円となります。あなたはいくつ買いますか？</p>
+        <p>個数を選んでください。</p>
+        <select class="form-select form-select-lg m-5" id="bread" onchange="buyBread(this)" style="width:max-content">
+            <option value="0"> </option>
+            <!------自動追加関数へ変更
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            ...
+            ----->
+        </select>
+        <h3 id="message"></h3>
+    </div>
+
+        <script>
+            function addlist() {
+
+                for (let i = 1; i <= 10; i++) {
+                    var sel = document.getElementById("bread");
+                    var opt = document.createElement("option");
+
+                    opt.setAttribute("value", i);
+                    opt.innerHTML = i;
+                    sel.appendChild(opt);
+                }
+
+                for (let j = 20; j <= 60; j += 10) {
+                    var sela = document.getElementById("animals");
+                    var opta = document.createElement("option");
+
+                    opta.setAttribute("value", j);
+                    opta.innerHTML = j;
+                    sela.appendChild(opta);
+                }
+
+                for (let k = 40; k <= 150; k += 10) {
+                    var sell = document.getElementById("legs");
+                    var optl = document.createElement("option");
+
+                    optl.setAttribute("value", k);
+                    optl.innerHTML = k;
+                    sell.appendChild(optl);
+                } 
+            }
+        </script>
+
+     
+    <div id="section2" class="container-fluid bg-white text-dark bg-vh">
+<h1 class="mb-2">アヒルと犬問題</h1>
+        <h3> <img class="imgA" src="../images/j2-duck.svg" alt="アヒル">と<img class="imgB" src="../images/j2-dog.svg" alt="犬">を併せて
+            <div class="d-inline-flex"> <select class="form-select form-select-lg m-3" id="animals" style="width:max-content">
+                <option value="0"> ーー</option>
+            </select> </div>羽(匹)、
+足を併せて
+            <div class="d-inline-flex"> <select class="form-select form-select-lg m-3" id="legs" style="width:max-content">
+                <option value="0">ーー </option>
+            </select>
+</div>本、</h3>
+
+<h3>そして、<img class="imgA" src="../images/j2-duck.svg" alt="アヒル"><span id="ducks" class="m-3">?</span>羽
+            <img class="imgB" src="../images/j2-dog.svg" alt="犬"><span id="dogs" class="m-3">?</span>匹</h3>
+        <button id="find" class="btn btn-warning btn-lg ms-5 mt-3" onclick="answerDD()">解答を求める</button>
+    </div>
+
+    <div id="section3" class="container-fluid bg-secondary text-white bg-vh">
+        <h1 class="mb-5">数あて</h1>
+        <p>１－９９の間の数字を当ててみて</p>
+        <div class="d-inline-flex ms-5">
+            <input type="text" id="puzzle" class="w3-input inputSpace">
+            <button id="go" class="btn btn-info btn-lg ms-2" onclick="nummatch()">当ててみる</button>
+        </div>
+        <h3 id="msg1" class="text-white mt-5"></h3>
+        <h3 id="msger" class="text-white mt-5"></h3>
+        <p></p>
+    </div>
+    <div id="section4" class="w3-container w3-pale-blue bg-vh">
+<h3 class="mb-2">商品購入と決済</h3>
+        <p>食料品の消費税率は８％、食料品以外の税率は１０％です。</p>
+<!---------------------------
+        <p>「スタート」ボタンをクリックして決済を始めさせる。商品の品名、単価、購入個数を入力し、税種ボタンをチェックしだ後、「税込金額確認」ボタンを押して確認してください。引き続きに繰返して入力することができます。入力を取り消すには、「クリア」ボタンをクリックしてください。
+            <p>送信ボタンを押すと、その時に入力した一つのデータがPHPへ送られ、データベースへの登録準備ができます。</p>
+
+        </p>
+        ---------------->
+        <div style="margin-left:25%;width:50%">
+        <div class="w3-container w3-green">
+<h2 class="text-center">決済フォーム</h2>
+        </div>
+        <div class="w3-container w3-white">   
+        <form action="taxdata.php" method="post">
+            <label class="text-primary mt-3">品名</label><input type="text" id="pname" name="pname" class="w3-input" value="" required>
+            <label class="text-danger mt-3">単価</label><input type="text" id="price" name="price" class="w3-input" value="" required>
+            <label class="text-success mt-3">個数</label><select class="w3-input" id="number" name="number">
+                <option value="0"> </option>
+            </select>
+            <div class="form-check form-check-inline mt-3">
+                <input type="radio" class="form-check-input" id="tax1" name="optfood" value="食料品" checked>
+                <label class="form-check-label" for="tax1">食料品</label>
+            </div>
+            <div class="form-check form-check-inline mt-3">
+                <input type="radio" class="form-check-input" id="taxr2" name="optfood" value="その他">
+                <label class="form-check-label" for="tax2">その他</label>
+            </div>
+            <input type="submit"  name="submit_t" id="submit_t" class="btn btn-warning btn-lg m-5"  value="送信">
+        </form>
+        <script>
+          for (let m = 1; m <= 15; m++) {
+                    var selist = document.getElementById("number");
+                    var opth = document.createElement("option");
+
+                    opth.setAttribute("value", m);
+                    opth.innerHTML = m;
+                    selist.appendChild(opth);
+                }   
+        </script>
+       </div>
+<!-------------------------
+
+       <button class="btn btn-success btn-lg mt-3" onclick="startTax()">スタート</button>
+       <button class="btn btn-success btn-lg mt-3" onclick="calTax()">税込金額確認</button>
+       <button class="btn btn-primary btn-lg mt-3" onclick="taxclear()">クリア</button>
+       <h3 id="msgTax" class="text-black mt-5"></h3>
+       --------------------->
+        </div>
+       
+      
+        <p></p>
+    </div>
+    <div id="section5" class="w3-container w3-deep-purple bg-vh">
+        <h1 class="mb-5">四則演算</h1>
+        <p class="mb-5">整数, 実数, +, -, *, /, %, ()でできた計算式をテキストフィールドに書き込み、求めるボタンをクリックしてください。</p>
+        <p>なお、式の長さは制限なし、式を訂正して再度求めることもできます。計算結果はanswerに示されます。</p>
+
+        <input type="text" class="w3-input" id="exer1" name="exer1" value="" style="width:50%">
+        <button class="btn btn-warning btn-lg mt-2" onclick="exerKeisan()">求める</button>
+        <input type="button" id="msgEXER" class="btn btn-primary btn-lg mt-2" value="answer" style="width:fit-content">
+
+    </div>
+
+    <div id="section6" class="w3-container w3-pink bg-vh">
+        <style>
+            .divA {
+                width: 200px;
+height: 220px;
+                border: 1px solid white;
+            }
+        </style>
+<h3 class="mb-1">Drag and Drop</h3>
+<p class="mb-1">カード、画像や文字列などを一つずつ枠に移動してください。</p>
+        <div class="d-inline-flex">
+            <div id="div1" class="divA m-2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+            <div id="div2" class="divA m-2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+            <div id="div3" class="divA m-2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+            <div id="div4" class="divA m-2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+            <div id="div5" class="divA m-2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="row">
+            <div class="col-sm">
+                <div id="drag1" class="w3-card-2" draggable="true" ondragstart="drag(event)">
+<img class="imgK" src="../images/j2-bread-card.svg" alt="焼きそばパン">
+                    <p class="p-2">
+                        パン一つは250円、２つが割引で400円です。
+                    </p>
+                </div>
+            </div>
+            <div class="col-sm">
+                <img id="drag2" class="imgC" src="../images/j2-duck.svg" alt="アヒル" draggable="true" ondragstart="drag(event)">
+            </div>
+            <div class="col-sm">
+                <img id="drag3" class="imgC" src="../images/j2-dog.svg" alt="犬" draggable="true" ondragstart="drag(event)">
+            </div>
+            <div class="col-sm">
+                <h1 id="drag4" draggable="true" ondragstart="drag(event)">This is a test</h1>
+            </div>
+            <div class="col-sm">
+                <video poster="../images/j2-video-poster.svg" id="drag5" draggable="true" ondragstart="drag(event)" class="imgC" style="border:solid 1px white" autoplay muted>
+                <source src="movie.mp4" type="video/mp4">
+                <source src="movie.ogg" type="video/ogg">
+                Your browser does not support the video tag.
+              </video>
+            </div>
+        </div>
+    </div>
+    <script>
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            var data = ev.dataTransfer.getData("text");
+            ev.target.appendChild(document.getElementById(data));
+        }
+
+
+        function exerKeisan() {
+            var str = document.getElementById("exer1");
+            var memo = document.getElementById("msgEXER");
+
+            var answer = eval(str.value);
+            memo.value = answer;
+        }
+
+        var randnum = Math.floor(Math.random() * 99);
+        var count = 0;
+
+        function nummatch() {
+            const min = 1;
+            const max = 99;
+
+            var mynum = document.getElementById("puzzle").value;
+            var ans = document.getElementById("msg1");
+
+            count++;
+
+            if (mynum >= min && mynum <= max) {
+                if (mynum == randnum) {
+                    ans.innerHTML = "当たり！！！　　 " + count + "回でできた。<br>今はゲームリーセットしたので、再開できます。";
+                    randnum = Math.floor(Math.random() * 99);
+                    count = 0;
+                } else if (mynum < randnum) {
+                    ans.innerHTML = "はずれた。<br>あなたが出した数はこちらより小さいでした。";
+                } else if (mynum > randnum) {
+                    ans.innerHTML = "はずれた。<br>あなたが出した数はこちらより大きいでした。";
+                }
+            } else {
+                ans.innerHTML = "1から９９までの数字を入れてください。";
+            }
+        }
+
+        var myprice, mynum;
+        var sumKesai=0, cntKesai=0
+
+        function startTax() {
+            sumKesai=0; 
+            cntKesai=0;
+            taxclear();
+
+        }
+
+        function calTax() {
+            const radioX = document.getElementsByName("optfood");
+                    var radioY;
+
+                    for (let i = 0; i < radioX.length; i++) {
+                        if (radioX[i].checked) {
+                            radioY = radioX[i].value;
+                        }
+                    }
+
+                    var taxrate;
+
+            if(radioY=="食料品"){
+                taxrate=0.08;
+            }else{
+                taxrate=0.1;
+            }
+
+            cntKesai++;
+            myprice = document.getElementById("price").value;
+            mynum = document.getElementById("number").value;
+            var ans = document.getElementById("msgTax");
+            var tax = 1 + taxrate;
+            var ansx = myprice * mynum * tax;
+            sumKesai += ansx;
+            var total = new Intl.NumberFormat('ja-JP').format(Math.round(ansx));
+            var ansy = new Intl.NumberFormat('ja-JP').format(Math.round(sumKesai));
+
+            ans.innerHTML = cntKesai+"個目： 金額は" + total +
+                " 円。現在の総額は"+ ansy +"円。";
+        }
+        
+
+        function taxclear() {
+            var str = document.getElementById("msgTax");
+            str.innerHTML = "";
+            document.getElementById("pname").value = "";
+            document.getElementById("price").value = "";
+            document.getElementById("number").value = "";
+        }
+
+        function buyBread(val) {
+            const one = 250;
+            const two = 400;
+            var pan = val.value;
+            var price = Math.floor(pan / 2) * two + (pan % 2) * one;
+            //Print the results 
+            document.getElementById("message").innerHTML = "金額は" + price + " 円です。";
+        }
+
+        function answerDD() {
+            var Animals = document.getElementById("animals").value;
+            var Legs = document.getElementById("legs").value;
+
+            // Calculate the number of dogs and ducks 
+
+            var num_dogs = (Legs - (2 * Animals)) / 2;
+            var num_ducks = Animals - num_dogs;
+
+            //Print the results 
+
+            document.getElementById("ducks").innerHTML = num_ducks;
+            document.getElementById("dogs").innerHTML = num_dogs;
+        }
+    </script>
+    <!-- ========== 新しい絵（ここから追加） ========== -->
+    <script>
+        const myPictures = {
+            "bread": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><ellipse cx=\"200\" cy=\"220\" rx=\"170\" ry=\"80\" fill=\"#d98e3f\"/><ellipse cx=\"200\" cy=\"200\" rx=\"158\" ry=\"65\" fill=\"#f4bd69\"/><ellipse cx=\"200\" cy=\"170\" rx=\"132\" ry=\"38\" fill=\"#a85f24\"/><g fill=\"none\" stroke=\"#e8a53a\" stroke-width=\"11\" stroke-linecap=\"round\"><path d=\"M85 150q20 -45 38 -8t34 -6\" /><path d=\"M107 155q20 -45 38 -8t34 -6\" /><path d=\"M129 160q20 -45 38 -8t34 -6\" /><path d=\"M151 150q20 -45 38 -8t34 -6\" /><path d=\"M173 155q20 -45 38 -8t34 -6\" /><path d=\"M195 160q20 -45 38 -8t34 -6\" /><path d=\"M217 150q20 -45 38 -8t34 -6\" /><path d=\"M239 155q20 -45 38 -8t34 -6\" /><path d=\"M261 160q20 -45 38 -8t34 -6\" /></g><g fill=\"#e4574c\"><circle cx=\"150\" cy=\"145\" r=\"11\"/><circle cx=\"245\" cy=\"140\" r=\"11\"/></g><g fill=\"#5fa854\"><circle cx=\"195\" cy=\"132\" r=\"9\"/><circle cx=\"285\" cy=\"158\" r=\"8\"/><circle cx=\"108\" cy=\"165\" r=\"8\"/></g><g fill=\"#3a2a22\"><circle cx=\"166\" cy=\"232\" r=\"5\"/><circle cx=\"234\" cy=\"232\" r=\"5\"/></g><path d=\"M192 244q8 9 16 0\" fill=\"none\" stroke=\"#3a2a22\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></svg>",
+            "animals": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><g transform=\"translate(0 10) scale(0.55)\"><g stroke=\"#f08a24\" stroke-width=\"12\" stroke-linecap=\"round\"><path d=\"M165 295v35M235 295v35\"/></g><ellipse cx=\"215\" cy=\"235\" rx=\"125\" ry=\"80\" fill=\"#ffd84d\"/><circle cx=\"150\" cy=\"125\" r=\"78\" fill=\"#ffd84d\"/><path d=\"M325 215q55-45 40 25z\" fill=\"#ffd84d\"/><path d=\"M185 220q60-30 105 15-50 55-105 10z\" fill=\"#f5bd25\"/><ellipse cx=\"150\" cy=\"150\" rx=\"48\" ry=\"19\" fill=\"#f08a24\"/><g fill=\"#3a2a22\"><circle cx=\"120\" cy=\"105\" r=\"9\"/><circle cx=\"180\" cy=\"105\" r=\"9\"/></g><path d=\"M140 50q5-35 35-30-20 10-12 32\" fill=\"#f5bd25\"/></g><g transform=\"translate(180 150) scale(0.55)\"><path d=\"M300 260q75-5 55-80\" fill=\"none\" stroke=\"#c98a52\" stroke-width=\"24\" stroke-linecap=\"round\"/><ellipse cx=\"210\" cy=\"260\" rx=\"115\" ry=\"70\" fill=\"#d9a066\"/><g fill=\"#c98a52\"><rect x=\"130\" y=\"285\" width=\"38\" height=\"60\" rx=\"19\"/><rect x=\"255\" y=\"285\" width=\"38\" height=\"60\" rx=\"19\"/></g><circle cx=\"170\" cy=\"150\" r=\"100\" fill=\"#e8b57c\"/><g fill=\"#8a552f\"><ellipse cx=\"80\" cy=\"135\" rx=\"32\" ry=\"75\" transform=\"rotate(22 80 135)\"/><ellipse cx=\"260\" cy=\"135\" rx=\"32\" ry=\"75\" transform=\"rotate(-22 260 135)\"/></g><ellipse cx=\"170\" cy=\"190\" rx=\"58\" ry=\"44\" fill=\"#fff0dc\"/><g fill=\"#3a2a22\"><circle cx=\"135\" cy=\"135\" r=\"10\"/><circle cx=\"205\" cy=\"135\" r=\"10\"/><ellipse cx=\"170\" cy=\"170\" rx=\"19\" ry=\"13\"/></g><path d=\"M147 197q12 16 23 0 11 16 23 0\" fill=\"none\" stroke=\"#3a2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M110 237q60 35 120 0\" fill=\"none\" stroke=\"#e4574c\" stroke-width=\"15\" stroke-linecap=\"round\"/><circle cx=\"170\" cy=\"262\" r=\"12\" fill=\"#ffd84d\"/></g></svg>",
+            "guess": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><circle cx=\"200\" cy=\"180\" r=\"150\" fill=\"#8fd0e8\" opacity=\".25\"/><circle cx=\"175\" cy=\"155\" r=\"100\" fill=\"#dff4ff\" stroke=\"#ffcf4d\" stroke-width=\"22\"/><path d=\"M247 230l85 85\" stroke=\"#ffcf4d\" stroke-width=\"36\" stroke-linecap=\"round\"/><text x=\"175\" y=\"200\" font-size=\"130\" font-weight=\"bold\" font-family=\"sans-serif\" text-anchor=\"middle\" fill=\"#41659a\">?</text><g font-size=\"52\" font-weight=\"bold\" font-family=\"sans-serif\" fill=\"#fff\"><text x=\"25\" y=\"75\">7</text><text x=\"320\" y=\"85\">42</text><text x=\"45\" y=\"330\">99</text></g></svg>",
+            "checkout": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><rect x=\"70\" y=\"150\" width=\"260\" height=\"170\" rx=\"22\" fill=\"#3f9d8f\"/><rect x=\"105\" y=\"55\" width=\"150\" height=\"75\" rx=\"12\" fill=\"#24544d\"/><text x=\"180\" y=\"108\" font-size=\"44\" font-family=\"monospace\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#a8f5d0\">¥540</text><path d=\"M180 130v25\" stroke=\"#24544d\" stroke-width=\"20\"/><path d=\"M275 150V70l15 10 15-10 15 10 15-10v80z\" fill=\"#fff\" stroke=\"#b9c9c6\" stroke-width=\"3\"/><path d=\"M290 100h30M290 120h30\" stroke=\"#8aa\" stroke-width=\"5\"/><rect x=\"105\" y=\"180\" width=\"38\" height=\"27\" rx=\"8\" fill=\"#fff\"/><rect x=\"157\" y=\"180\" width=\"38\" height=\"27\" rx=\"8\" fill=\"#ffd84d\"/><rect x=\"209\" y=\"180\" width=\"38\" height=\"27\" rx=\"8\" fill=\"#ff8a75\"/><rect x=\"261\" y=\"180\" width=\"38\" height=\"27\" rx=\"8\" fill=\"#fff\"/><rect x=\"105\" y=\"218\" width=\"38\" height=\"27\" rx=\"8\" fill=\"#ffd84d\"/><rect x=\"157\" y=\"218\" width=\"38\" height=\"27\" rx=\"8\" fill=\"#ff8a75\"/><rect x=\"209\" y=\"218\" width=\"38\" height=\"27\" rx=\"8\" fill=\"#fff\"/><rect x=\"261\" y=\"218\" width=\"38\" height=\"27\" rx=\"8\" fill=\"#ffd84d\"/><rect x=\"95\" y=\"268\" width=\"210\" height=\"30\" rx=\"8\" fill=\"#2f7a6f\"/><circle cx=\"200\" cy=\"283\" r=\"7\" fill=\"#ffd84d\"/></svg>",
+            "math": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><rect x=\"45\" y=\"25\" width=\"140\" height=\"140\" rx=\"34\" fill=\"#ff7f6e\" transform=\"rotate(-10 115 95)\"/><text x=\"115\" y=\"130\" font-size=\"105\" font-weight=\"bold\" font-family=\"sans-serif\" text-anchor=\"middle\" fill=\"#fff\" transform=\"rotate(-10 115 95)\">+</text><rect x=\"215\" y=\"40\" width=\"140\" height=\"140\" rx=\"34\" fill=\"#f5b82e\" transform=\"rotate(9 285 110)\"/><text x=\"285\" y=\"145\" font-size=\"105\" font-weight=\"bold\" font-family=\"sans-serif\" text-anchor=\"middle\" fill=\"#fff\" transform=\"rotate(9 285 110)\">−</text><rect x=\"35\" y=\"195\" width=\"140\" height=\"140\" rx=\"34\" fill=\"#33b5a0\" transform=\"rotate(8 105 265)\"/><text x=\"105\" y=\"300\" font-size=\"105\" font-weight=\"bold\" font-family=\"sans-serif\" text-anchor=\"middle\" fill=\"#fff\" transform=\"rotate(8 105 265)\">×</text><rect x=\"210\" y=\"200\" width=\"140\" height=\"140\" rx=\"34\" fill=\"#5b9bea\" transform=\"rotate(-7 280 270)\"/><text x=\"280\" y=\"305\" font-size=\"105\" font-weight=\"bold\" font-family=\"sans-serif\" text-anchor=\"middle\" fill=\"#fff\" transform=\"rotate(-7 280 270)\">÷</text></svg>",
+            "drag": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><g fill=\"none\" stroke=\"#a7607c\" stroke-width=\"7\" stroke-dasharray=\"16 12\"><rect x=\"205\" y=\"170\" width=\"160\" height=\"150\" rx=\"22\"/></g><rect x=\"45\" y=\"55\" width=\"160\" height=\"150\" rx=\"22\" fill=\"#fff\" stroke=\"#e58fad\" stroke-width=\"7\" transform=\"rotate(-12 125 130)\"/><path d=\"M125 175c-80-48-45-110 0-65 45-45 80 17 0 65z\" fill=\"#ff7f93\" transform=\"rotate(-12 125 130)\"/><path d=\"M210 75q110-5 80 80\" fill=\"none\" stroke=\"#7b5ea7\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M265 135l22 30 22-33\" fill=\"none\" stroke=\"#7b5ea7\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M150 150v100l25-22 18 40 22-10-18-38h33z\" fill=\"#fff\" stroke=\"#3a2a22\" stroke-width=\"7\" stroke-linejoin=\"round\"/></svg>",
+            "duck": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><g stroke=\"#f08a24\" stroke-width=\"12\" stroke-linecap=\"round\"><path d=\"M165 295v35M235 295v35\"/></g><ellipse cx=\"215\" cy=\"235\" rx=\"125\" ry=\"80\" fill=\"#ffd84d\"/><circle cx=\"150\" cy=\"125\" r=\"78\" fill=\"#ffd84d\"/><path d=\"M325 215q55-45 40 25z\" fill=\"#ffd84d\"/><path d=\"M185 220q60-30 105 15-50 55-105 10z\" fill=\"#f5bd25\"/><ellipse cx=\"150\" cy=\"150\" rx=\"48\" ry=\"19\" fill=\"#f08a24\"/><g fill=\"#3a2a22\"><circle cx=\"120\" cy=\"105\" r=\"9\"/><circle cx=\"180\" cy=\"105\" r=\"9\"/></g><path d=\"M140 50q5-35 35-30-20 10-12 32\" fill=\"#f5bd25\"/></svg>",
+            "dog": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><path d=\"M300 260q75-5 55-80\" fill=\"none\" stroke=\"#c98a52\" stroke-width=\"24\" stroke-linecap=\"round\"/><ellipse cx=\"210\" cy=\"260\" rx=\"115\" ry=\"70\" fill=\"#d9a066\"/><g fill=\"#c98a52\"><rect x=\"130\" y=\"285\" width=\"38\" height=\"60\" rx=\"19\"/><rect x=\"255\" y=\"285\" width=\"38\" height=\"60\" rx=\"19\"/></g><circle cx=\"170\" cy=\"150\" r=\"100\" fill=\"#e8b57c\"/><g fill=\"#8a552f\"><ellipse cx=\"80\" cy=\"135\" rx=\"32\" ry=\"75\" transform=\"rotate(22 80 135)\"/><ellipse cx=\"260\" cy=\"135\" rx=\"32\" ry=\"75\" transform=\"rotate(-22 260 135)\"/></g><ellipse cx=\"170\" cy=\"190\" rx=\"58\" ry=\"44\" fill=\"#fff0dc\"/><g fill=\"#3a2a22\"><circle cx=\"135\" cy=\"135\" r=\"10\"/><circle cx=\"205\" cy=\"135\" r=\"10\"/><ellipse cx=\"170\" cy=\"170\" rx=\"19\" ry=\"13\"/></g><path d=\"M147 197q12 16 23 0 11 16 23 0\" fill=\"none\" stroke=\"#3a2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M110 237q60 35 120 0\" fill=\"none\" stroke=\"#e4574c\" stroke-width=\"15\" stroke-linecap=\"round\"/><circle cx=\"170\" cy=\"262\" r=\"12\" fill=\"#ffd84d\"/></svg>",
+            "bread-card": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><rect width=\"400\" height=\"360\" rx=\"24\" fill=\"#fff0cf\"/><ellipse cx=\"200\" cy=\"220\" rx=\"170\" ry=\"80\" fill=\"#d98e3f\"/><ellipse cx=\"200\" cy=\"200\" rx=\"158\" ry=\"65\" fill=\"#f4bd69\"/><ellipse cx=\"200\" cy=\"170\" rx=\"132\" ry=\"38\" fill=\"#a85f24\"/><g fill=\"none\" stroke=\"#e8a53a\" stroke-width=\"11\" stroke-linecap=\"round\"><path d=\"M85 150q20 -45 38 -8t34 -6\" /><path d=\"M107 155q20 -45 38 -8t34 -6\" /><path d=\"M129 160q20 -45 38 -8t34 -6\" /><path d=\"M151 150q20 -45 38 -8t34 -6\" /><path d=\"M173 155q20 -45 38 -8t34 -6\" /><path d=\"M195 160q20 -45 38 -8t34 -6\" /><path d=\"M217 150q20 -45 38 -8t34 -6\" /><path d=\"M239 155q20 -45 38 -8t34 -6\" /><path d=\"M261 160q20 -45 38 -8t34 -6\" /></g><g fill=\"#e4574c\"><circle cx=\"150\" cy=\"145\" r=\"11\"/><circle cx=\"245\" cy=\"140\" r=\"11\"/></g><g fill=\"#5fa854\"><circle cx=\"195\" cy=\"132\" r=\"9\"/><circle cx=\"285\" cy=\"158\" r=\"8\"/><circle cx=\"108\" cy=\"165\" r=\"8\"/></g><g fill=\"#3a2a22\"><circle cx=\"166\" cy=\"232\" r=\"5\"/><circle cx=\"234\" cy=\"232\" r=\"5\"/></g><path d=\"M192 244q8 9 16 0\" fill=\"none\" stroke=\"#3a2a22\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></svg>",
+            "video-poster": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"360\" viewBox=\"0 0 400 360\"><rect width=\"400\" height=\"360\" rx=\"20\" fill=\"#bfe6f5\"/><circle cx=\"320\" cy=\"70\" r=\"38\" fill=\"#ffd84d\"/><path d=\"M0 250q100-70 210-5t190-20v135H0z\" fill=\"#8fcf78\"/><g transform=\"translate(20 140) scale(0.45)\"><g stroke=\"#f08a24\" stroke-width=\"12\" stroke-linecap=\"round\"><path d=\"M165 295v35M235 295v35\"/></g><ellipse cx=\"215\" cy=\"235\" rx=\"125\" ry=\"80\" fill=\"#ffd84d\"/><circle cx=\"150\" cy=\"125\" r=\"78\" fill=\"#ffd84d\"/><path d=\"M325 215q55-45 40 25z\" fill=\"#ffd84d\"/><path d=\"M185 220q60-30 105 15-50 55-105 10z\" fill=\"#f5bd25\"/><ellipse cx=\"150\" cy=\"150\" rx=\"48\" ry=\"19\" fill=\"#f08a24\"/><g fill=\"#3a2a22\"><circle cx=\"120\" cy=\"105\" r=\"9\"/><circle cx=\"180\" cy=\"105\" r=\"9\"/></g><path d=\"M140 50q5-35 35-30-20 10-12 32\" fill=\"#f5bd25\"/></g><g transform=\"translate(200 150) scale(0.45)\"><path d=\"M300 260q75-5 55-80\" fill=\"none\" stroke=\"#c98a52\" stroke-width=\"24\" stroke-linecap=\"round\"/><ellipse cx=\"210\" cy=\"260\" rx=\"115\" ry=\"70\" fill=\"#d9a066\"/><g fill=\"#c98a52\"><rect x=\"130\" y=\"285\" width=\"38\" height=\"60\" rx=\"19\"/><rect x=\"255\" y=\"285\" width=\"38\" height=\"60\" rx=\"19\"/></g><circle cx=\"170\" cy=\"150\" r=\"100\" fill=\"#e8b57c\"/><g fill=\"#8a552f\"><ellipse cx=\"80\" cy=\"135\" rx=\"32\" ry=\"75\" transform=\"rotate(22 80 135)\"/><ellipse cx=\"260\" cy=\"135\" rx=\"32\" ry=\"75\" transform=\"rotate(-22 260 135)\"/></g><ellipse cx=\"170\" cy=\"190\" rx=\"58\" ry=\"44\" fill=\"#fff0dc\"/><g fill=\"#3a2a22\"><circle cx=\"135\" cy=\"135\" r=\"10\"/><circle cx=\"205\" cy=\"135\" r=\"10\"/><ellipse cx=\"170\" cy=\"170\" rx=\"19\" ry=\"13\"/></g><path d=\"M147 197q12 16 23 0 11 16 23 0\" fill=\"none\" stroke=\"#3a2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M110 237q60 35 120 0\" fill=\"none\" stroke=\"#e4574c\" stroke-width=\"15\" stroke-linecap=\"round\"/><circle cx=\"170\" cy=\"262\" r=\"12\" fill=\"#ffd84d\"/></g><circle cx=\"200\" cy=\"105\" r=\"52\" fill=\"#fff\" opacity=\".9\"/><path d=\"M183 75v60l50-30z\" fill=\"#e4574c\"/></svg>"
+        };
+
+        // 絵のデータを画像のアドレスに変える
+        function picture(name) {
+            return "data:image/svg+xml," + encodeURIComponent(myPictures[name]);
+        }
+
+        // <img> の絵を入れ替える（j2-duck.svg → duck の絵）
+        document.querySelectorAll("img").forEach(function (img) {
+            const name = img.getAttribute("src").replace("../images/j2-", "").replace(".svg", "");
+            if (myPictures[name]) {
+                img.src = picture(name);
+            }
+        });
+
+        // 背景の絵を入れ替える
+        const backgrounds = {
+            section1: "bread",
+            section2: "animals",
+            section3: "guess",
+            section4: "checkout",
+            section5: "math",
+            section6: "drag"
+        };
+        for (const id in backgrounds) {
+            document.getElementById(id).style.backgroundImage = 'url("' + picture(backgrounds[id]) + '")';
+        }
+
+        // 動画の表紙を入れ替える
+        document.getElementById("drag5").poster = picture("video-poster");
+    </script>
+    <!-- ========== 新しい絵（ここまで） ========== -->
+</body>
+
+</html>
